@@ -2,34 +2,27 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8">
-  <title>Trading Website</title>
-
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <title>Trader Sultan</title>
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- ICON -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+  <!-- CHART -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
   <style>
     body {
       margin: 0;
       font-family: Arial;
-      background: url('https://plus.unsplash.com/premium_photo-1683141154082-324d296f3c66?w=1000&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MTd8fGNoYXJ0fGVufDB8fDB8fHww') no-repeat center;
-      background-size: cover;
+      background: black;
       color: white;
       text-align: center;
+      overflow: hidden;
     }
 
-    body::before {
-      content: "";
-      position: fixed;
-      width: 100%;
-      height: 100%;
-      background: rgba(0,0,0,0.7);
-      top: 0;
-      left: 0;
-      z-index: 0;
-    }
-
-    canvas {
+    canvas#bg {
       position: fixed;
       top: 0;
       left: 0;
@@ -38,13 +31,14 @@
 
     .container {
       position: relative;
-      z-index: 1;
-      margin-top: 60px;
+      z-index: 2;
+      margin-top: 40px;
       backdrop-filter: blur(15px);
       background: rgba(255,255,255,0.05);
       width: 90%;
-      max-width: 340px;
-      margin: auto;
+      max-width: 360px;
+      margin-left: auto;
+      margin-right: auto;
       padding: 25px;
       border-radius: 20px;
       box-shadow: 0 0 30px rgba(0,255,100,0.3);
@@ -66,64 +60,36 @@
     }
 
     .typing {
-      margin-bottom: 20px;
+      margin-bottom: 10px;
       color: #ccc;
       font-size: 14px;
     }
 
+    .price {
+      font-size: 20px;
+      color: lime;
+      margin: 10px 0;
+    }
+
+    canvas#chart {
+      width: 100%;
+      height: 200px;
+    }
+
     .btn {
       display: flex;
-      align-items: center;
       justify-content: center;
       gap: 10px;
-      margin: 10px 0;
-      padding: 12px;
-      border-radius: 30px;
+      margin: 8px 0;
+      padding: 10px;
+      border-radius: 25px;
       text-decoration: none;
       font-weight: bold;
-      transition: 0.3s;
     }
 
-    .btn:active {
-      transform: scale(0.95);
-    }
-
-    .instagram {
-      border: 2px solid #E1306C;
-      color: #E1306C;
-    }
-
-    .instagram:hover {
-      background: #E1306C;
-      color: white;
-      box-shadow: 0 0 15px #E1306C;
-    }
-
-    .telegram {
-      border: 2px solid #0088cc;
-      color: #0088cc;
-    }
-
-    .telegram:hover {
-      background: #0088cc;
-      color: white;
-      box-shadow: 0 0 15px #0088cc;
-    }
-
-    .tiktok {
-      border: 2px solid #fff;
-      color: #fff;
-    }
-
-    .tiktok:hover {
-      background: #fff;
-      color: black;
-      box-shadow: 0 0 15px #fff;
-    }
-
-    .btn i {
-      font-size: 18px;
-    }
+    .instagram { border: 2px solid #E1306C; color: #E1306C; }
+    .telegram { border: 2px solid #0088cc; color: #0088cc; }
+    .tiktok { border: 2px solid white; color: white; }
   </style>
 </head>
 
@@ -132,12 +98,20 @@
 <canvas id="bg"></canvas>
 
 <div class="container">
-  
-  <img src="https://images.unsplash.com/photo-1775041690349-0b299f82d542?q=80&w=1035&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D" class="profile">
 
-  <h1>Nama Kamu</h1>
+  <!-- PROFIL -->
+  <img src="https://images.unsplash.com/photo-1559526324-593bc073d938?q=80&w=400" class="profile">
+
+  <h1>Di Fx Trader</h1>
   <div class="typing" id="typing"></div>
 
+  <!-- HARGA -->
+  <div class="price" id="price">Loading...</div>
+
+  <!-- CHART -->
+  <canvas id="chart"></canvas>
+
+  <!-- SOSIAL -->
   <a href="https://instagram.com/gbrcrush/" class="btn instagram">
     <i class="fa-brands fa-instagram"></i> Instagram
   </a>
@@ -153,76 +127,84 @@
 </div>
 
 <script>
-/* typing */
-const text = "Trader | Forex | SiS 📈";
+// typing
+const text = "Trader | Crypto | Profit 💸";
 let i = 0;
-
-function ketik() {
-  if (i < text.length) {
+function ketik(){
+  if(i < text.length){
     document.getElementById("typing").innerHTML += text.charAt(i);
     i++;
-    setTimeout(ketik, 40);
+    setTimeout(ketik,40);
   }
 }
 ketik();
 
-/* CANVAS CANDLE FIX */
+// harga BTC real
+async function getPrice(){
+  let res = await fetch("https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd");
+  let data = await res.json();
+  document.getElementById("price").innerHTML = "$" + data.bitcoin.usd;
+}
+setInterval(getPrice,5000);
+getPrice();
+
+// chart real
+let ctxChart = document.getElementById("chart").getContext("2d");
+let chart = new Chart(ctxChart,{
+  type:"line",
+  data:{labels:[],datasets:[{data:[],borderColor:"lime"}]}
+});
+
+async function updateChart(){
+  let res = await fetch("https://api.coingecko.com/api/v3/coins/bitcoin/market_chart?vs_currency=usd&days=1");
+  let data = await res.json();
+
+  let prices = data.prices.slice(-20);
+
+  chart.data.labels = prices.map(p=>new Date(p[0]).toLocaleTimeString());
+  chart.data.datasets[0].data = prices.map(p=>p[1]);
+  chart.update();
+}
+setInterval(updateChart,10000);
+updateChart();
+
+// dollar rain
 const canvas = document.getElementById("bg");
 const ctx = canvas.getContext("2d");
 
-function resize() {
+function resize(){
   canvas.width = window.innerWidth;
   canvas.height = window.innerHeight;
 }
 resize();
 window.addEventListener("resize", resize);
 
-let candles = [];
-
-function init() {
-  candles = [];
-  for (let i = 0; i < 50; i++) {
-    candles.push({
-      x: Math.random() * canvas.width,
-      y: Math.random() * canvas.height,
-      w: Math.random() * 3 + 2,
-      h: Math.random() * 20 + 10,
-      speed: Math.random() * 1 + 0.5,
-      color: Math.random() > 0.5 ? "lime" : "red"
-    });
-  }
+let dollars=[];
+for(let i=0;i<30;i++){
+  dollars.push({
+    x:Math.random()*canvas.width,
+    y:Math.random()*canvas.height,
+    speed:Math.random()*2+1
+  });
 }
 
-function draw() {
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
+function draw(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
 
-  candles.forEach(c => {
-    ctx.fillStyle = c.color;
-    ctx.fillRect(c.x, c.y, c.w, c.h);
+  ctx.fillStyle="lime";
+  dollars.forEach(d=>{
+    ctx.font="18px Arial";
+    ctx.fillText("$",d.x,d.y);
 
-    ctx.beginPath();
-    ctx.moveTo(c.x + c.w/2, c.y);
-    ctx.lineTo(c.x + c.w/2, c.y - 6);
-    ctx.strokeStyle = c.color;
-    ctx.stroke();
-
-    ctx.beginPath();
-    ctx.moveTo(c.x + c.w/2, c.y + c.h);
-    ctx.lineTo(c.x + c.w/2, c.y + c.h + 6);
-    ctx.stroke();
-
-    c.y += c.speed;
-
-    if (c.y > canvas.height) {
-      c.y = -20;
-      c.x = Math.random() * canvas.width;
+    d.y+=d.speed;
+    if(d.y>canvas.height){
+      d.y=-20;
+      d.x=Math.random()*canvas.width;
     }
   });
 
   requestAnimationFrame(draw);
 }
-
-init();
 draw();
 </script>
 
