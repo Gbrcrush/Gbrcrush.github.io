@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Trading Website</title>
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial;
+      background: url('https://plus.unsplash.com/premium_photo-1683141154082-324d296f3c66?w=1000&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MTd8fGNoYXJ0fGVufDB8fDB8fHww') no-repeat center;
+      background-size: cover;
+      color: white;
+      text-align: center;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.7);
+      top: 0;
+      left: 0;
+      z-index: 0;
+    }
+
+    canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 0;
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      margin-top: 60px;
+      backdrop-filter: blur(15px);
+      background: rgba(255,255,255,0.05);
+      width: 90%;
+      max-width: 340px;
+      margin: auto;
+      padding: 25px;
+      border-radius: 20px;
+      box-shadow: 0 0 30px rgba(0,255,100,0.3);
+    }
+
+    .profile {
+      width: 110px;
+      height: 110px;
+      border-radius: 50%;
+      border: 3px solid lime;
+      object-fit: cover;
+      box-shadow: 0 0 20px lime;
+    }
+
+    h1 {
+      margin-top: 10px;
+      font-size: 22px;
+      text-shadow: 0 0 10px lime;
+    }
+
+    .typing {
+      margin-bottom: 20px;
+      color: #ccc;
+      font-size: 14px;
+    }
+
+    .btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin: 10px 0;
+      padding: 12px;
+      border-radius: 30px;
+      text-decoration: none;
+      font-weight: bold;
+      transition: 0.3s;
+    }
+
+    .btn:active {
+      transform: scale(0.95);
+    }
+
+    .instagram {
+      border: 2px solid #E1306C;
+      color: #E1306C;
+    }
+
+    .instagram:hover {
+      background: #E1306C;
+      color: white;
+      box-shadow: 0 0 15px #E1306C;
+    }
+
+    .telegram {
+      border: 2px solid #0088cc;
+      color: #0088cc;
+    }
+
+    .telegram:hover {
+      background: #0088cc;
+      color: white;
+      box-shadow: 0 0 15px #0088cc;
+    }
+
+    .tiktok {
+      border: 2px solid #fff;
+      color: #fff;
+    }
+
+    .tiktok:hover {
+      background: #fff;
+      color: black;
+      box-shadow: 0 0 15px #fff;
+    }
+
+    .btn i {
+      font-size: 18px;
+    }
+  </style>
+</head>
+
+<body>
+
+<canvas id="bg"></canvas>
+
+<div class="container">
+  
+  <img src="https://images.unsplash.com/photo-1775041690349-0b299f82d542?q=80&w=1035&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D" class="profile">
+
+  <h1>Nama Kamu</h1>
+  <div class="typing" id="typing"></div>
+
+  <a href="https://instagram.com/gbrcrush/" class="btn instagram">
+    <i class="fa-brands fa-instagram"></i> Instagram
+  </a>
+
+  <a href="https://t.me/Cuaniken" class="btn telegram">
+    <i class="fa-brands fa-telegram"></i> Telegram
+  </a>
+
+  <a href="https://tiktok.com/@gbrcrush1" class="btn tiktok">
+    <i class="fa-brands fa-tiktok"></i> TikTok
+  </a>
+
+</div>
+
+<script>
+/* typing */
+const text = "Trader | Forex | SiS 📈";
+let i = 0;
+
+function ketik() {
+  if (i < text.length) {
+    document.getElementById("typing").innerHTML += text.charAt(i);
+    i++;
+    setTimeout(ketik, 40);
+  }
+}
+ketik();
+
+/* CANVAS CANDLE FIX */
+const canvas = document.getElementById("bg");
+const ctx = canvas.getContext("2d");
+
+function resize() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+resize();
+window.addEventListener("resize", resize);
+
+let candles = [];
+
+function init() {
+  candles = [];
+  for (let i = 0; i < 50; i++) {
+    candles.push({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      w: Math.random() * 3 + 2,
+      h: Math.random() * 20 + 10,
+      speed: Math.random() * 1 + 0.5,
+      color: Math.random() > 0.5 ? "lime" : "red"
+    });
+  }
+}
+
+function draw() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  candles.forEach(c => {
+    ctx.fillStyle = c.color;
+    ctx.fillRect(c.x, c.y, c.w, c.h);
+
+    ctx.beginPath();
+    ctx.moveTo(c.x + c.w/2, c.y);
+    ctx.lineTo(c.x + c.w/2, c.y - 6);
+    ctx.strokeStyle = c.color;
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(c.x + c.w/2, c.y + c.h);
+    ctx.lineTo(c.x + c.w/2, c.y + c.h + 6);
+    ctx.stroke();
+
+    c.y += c.speed;
+
+    if (c.y > canvas.height) {
+      c.y = -20;
+      c.x = Math.random() * canvas.width;
+    }
+  });
+
+  requestAnimationFrame(draw);
+}
+
+init();
+draw();
+</script>
+
+</body>
+</html>
